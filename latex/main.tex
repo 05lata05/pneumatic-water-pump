@@ -1,0 +1,694 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------- packages ----------------
+\usepackage[no-math]{fontspec}
+\usepackage{amsmath,amssymb}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}[Scale=0.92]
+\setmonofont{Latin Modern Mono}[Scale=0.95]
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.4cm,right=2.4cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\renewcommand\tabularxcolumn[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{xcolor}
+\definecolor{tjblue}{HTML}{1F4E8C}
+\definecolor{tjgrey}{HTML}{5A5A5A}
+\usepackage[font={small,sf},labelfont={bf,color=tjblue},labelsep=period]{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{multicol}
+\usepackage{tocloft}
+\setlength{\cftbeforesecskip}{4pt}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecfont}{\sffamily\bfseries\color{tjblue}}
+\renewcommand{\cftsecpagefont}{\sffamily\bfseries\color{tjblue}}
+\renewcommand{\cfttoctitlefont}{\LARGE\sffamily\bfseries\color{tjblue}}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Design, Analysis and Manufacturing of a Pneumatic Water Pump},
+  pdfauthor={Latagliata Luigi -- student ID 2456371},
+  pdfsubject={Digital Technology in MME (040510) course project},
+  pdfkeywords={pneumatic water pump, CAD, FEM, CAM, NC programming, 2456371}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\titleformat{\section}{\Large\sffamily\bfseries\color{tjblue}}{\thesection}{0.7em}{}[\vspace{2pt}{\color{tjblue}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\large\sffamily\bfseries\color{tjgrey}}{\color{tjblue}\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{tjgrey}Latagliata Luigi \textbullet{} 2456371}
+\fancyhead[R]{\footnotesize\sffamily\color{tjgrey}Pneumatic Water Pump \textbullet{} Course Report 040510}
+\fancyfoot[R]{\footnotesize\sffamily\color{tjblue}\bfseries\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,frame=leftline,rulecolor=\color{tjblue},framerule=1.2pt,
+  numbers=none,breaklines=true,aboveskip=6pt,belowskip=6pt}
+
+\makeatletter\let\@mkboth\@gobbletwo\makeatother
+\newcommand{\file}[1]{\texttt{#1}}
+
+% =====================================================================
+\begin{document}
+
+% ---------------- title page ----------------
+\begin{titlepage}
+\thispagestyle{empty}
+\newgeometry{left=2.4cm,right=2.4cm,top=2cm,bottom=2cm}
+\begin{minipage}[c]{2.6cm}\includegraphics[width=2.4cm]{img/logo-000.png}\end{minipage}%
+\begin{minipage}[c]{\dimexpr\textwidth-2.6cm}\raggedleft\sffamily
+{\large\bfseries\color{tjblue} TONGJI UNIVERSITY}\\[2pt]
+{\small\color{tjgrey} Digital Technology in MME \textbullet{} Course code 040510}
+\end{minipage}
+
+\vspace{0.5cm}
+{\color{tjblue}\rule{\textwidth}{1.5pt}}
+
+\vspace{3.2cm}
+\begin{flushleft}\sffamily
+{\small\color{tjgrey}\MakeUppercase{Course Project Report}}\\[10pt]
+{\fontsize{28}{34}\selectfont\bfseries\color{tjblue} Design, Analysis and\\[4pt] Manufacturing of a\\[4pt] Pneumatic Water Pump\par}
+\vspace{12pt}
+{\large\color{tjgrey} From the 3D model to the NC code of the rear cylinder cap\par}
+\end{flushleft}
+
+\vfill
+\begin{flushleft}\sffamily
+{\color{tjblue}\rule{4cm}{1.5pt}}\\[8pt]
+\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+{\color{tjgrey}Student} & \textbf{Latagliata Luigi}\\[2pt]
+{\color{tjgrey}Student ID} & \textbf{2456371}\\[2pt]
+{\color{tjgrey}Drawing, FEM and CAM part} & \file{Cylinder Rear Cap.SLDPRT}\\[2pt]
+{\color{tjgrey}Buckling study} & \file{Piston Rod.SLDPRT}\\[2pt]
+{\color{tjgrey}Date} & December 16, 2026\\
+\end{tabular}
+\end{flushleft}
+\restoregeometry
+\end{titlepage}
+
+% ---------------- abstract ----------------
+\pagenumbering{roman}
+\markboth{Abstract}{}
+\section*{Abstract}
+This report describes how I designed, assembled, analysed and prepared for manufacturing a small pneumatic water pump in SOLIDWORKS 2025, starting from the reference drawings of the course. The pump has three groups: a double-acting pneumatic cylinder, an air distributor moved by hand and a single-plunger water pump. In total it has 20 parts that I modelled myself (O-rings and gaskets included), plus screws, washers and nuts from the Toolbox library.
+
+For the drawing, the FEM and the CAM I used one part only, the rear cap of the pneumatic cylinder. Under 0.6\,MPa of air the static analysis gives a peak von Mises stress of 16.6\,MPa and a minimum factor of safety of 16.5: the cap is much stronger than needed. I also checked the piston rod for buckling, by hand and with a SOLIDWORKS study, and the safety factor is about 26 even in the worst case. Finally, the CAM program machines the cap in two setups in about 3 minutes. However, the code from the software was not ready for a real machine, and I had to correct it by hand (Section~\ref{sec:cam}).
+
+\medskip
+\textbf{Keywords:} pneumatic water pump; computer-aided design; finite element analysis; computer-aided manufacturing; NC programming.
+
+\clearpage
+\markboth{Contents}{}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% =====================================================================
+\section{Introduction}
+
+The question behind this report is simple: can one 3D model really take a part from the design to the CNC machine, and what still has to be checked by a person along the way? In the software part of this course the same model is used for everything that comes after it: the drawings, the stress analysis and the code for the machine. In this project I tried to follow this chain on a real component, and almost every step showed me something that the step before had hidden.
+
+The object is a pneumatic water pump. Compressed air drives a piston, a distributor decides which side of the piston gets the air, and a plunger connected to the piston moves the water. The course handout~\cite{ref:handout} gives the reference drawings and asks for six deliverables: a design report with the working principle and the design process, the 3D models of all parts with the assembly and its exploded view, an engineering drawing of one part, an engineering drawing of the assembly, a finite element analysis of one part, and the CAM programming of one part with the NC code and a simulation video. Table~\ref{tab:deliverables} shows where each of them is.
+
+For the three deliverables about a single part I always used the same one, the rear cylinder cap. The reason is practical: with one component I could follow the whole path from the model to the machine, and the drawing became the reference to check both the analysis and the toolpaths. The cap is also simple, so most results can be checked by hand. On top of that I already knew it well, because it was the case study of my mini-essay~\cite{ref:essay}.
+
+The report follows the order of the work. Section~\ref{sec:principle} explains how the pump works, Section~\ref{sec:cad} covers the models, the assembly and the drawings, Section~\ref{sec:fea} the finite element analysis and Section~\ref{sec:cam} the CAM programming. In the conclusions I come back to the question above.
+
+\begin{table}[H]
+\centering
+\caption{Deliverables and where to find them.}
+\label{tab:deliverables}
+\small
+\begin{tabularx}{\textwidth}{@{}clcX@{}}
+\toprule
+\# & Deliverable & Section & Submitted file(s)\\
+\midrule
+1 & Design report & \ref{sec:principle}--\ref{sec:cad} & this document\\
+2 & 3D parts and assembly & \ref{sec:cad} & part files (\file{.SLDPRT}), \file{Pneumatic Water Pump.SLDASM}, configuration \emph{Exploded View2}, animation \file{explosion.mp4}\\
+3 & Part drawing & \ref{sec:partdrw} & \file{rear cylinder cap.SLDDRW}, \file{rear cylinder cap.pdf}\\
+4 & Assembly drawings & \ref{sec:asmdrw} & \file{Pneumatic Water Pump.SLDDRW}, \file{Pneumatic Water Pump.pdf} (PWP-ASM-01); \file{Pneumatic Water Pump02.SLDDRW}, \file{Pneumatic Water Pump02.pdf} (PWP-ASM-02)\\
+5 & FEM report & \ref{sec:fea} & \file{Cylinder Rear Cap-Static 2-1.docx}\\
+6 & CAM, NC code, video & \ref{sec:cam} & \file{Cylinder Rear Cap.txt}, \file{Cylinder Rear Cap - CAM simulation.mp4}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Working principle}\label{sec:principle}
+
+The idea is simple: compressed air does the work and water is the load. A piston pushed by air in one cylinder is connected, through the piston rod, to a smaller plunger in a second cylinder full of water. When the air piston moves, the plunger moves too, so the water side works as a reciprocating pump. Figure~\ref{fig:pump} shows the complete model.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{img/d00.png}
+\caption{The pneumatic water pump modelled in SOLIDWORKS: pneumatic cylinder (top), water pump (bottom) and air distributor (left).}
+\label{fig:pump}
+\end{figure}
+
+\subsection{Pneumatic cylinder}
+The cylinder is a barrel closed by two caps (the rear cap, and the front cap on the rod side), clamped together by four M6 tie rods. Inside, the piston splits the barrel into two chambers, and each chamber is connected to the distributor by a nylon tube of 6\,mm outside and 4\,mm inside diameter. Air can go to both sides, so the cylinder is double-acting. With the 60\,mm bore of my model and 0.6\,MPa of supply pressure, the air pushes on the piston with about 1.7\,kN.
+
+\subsection{Air distributor}
+The distributor decides which chamber gets the air. It has three parts: a body, a sliding spool and a cover with three ports. The middle port goes to the compressor and the two side ports go to the cylinder. Depending on the position of the spool, the supply reaches one side port while the other one is open to the atmosphere. In other words, one chamber fills while the other empties.
+
+In my design the spool is moved by hand. Commercial pumps of this type use a pilot valve that moves it automatically at the end of the stroke, and in my opinion this would be the first improvement for a second version.
+
+\subsection{Water pump}\label{sec:water}
+The water side is a smaller cylinder: a barrel closed by two identical end caps (the same part used twice), a plunger, and a coupling plate that joins it to the pneumatic cylinder. The plunger is smaller than the air piston, so the pump works as a pressure booster. If we ignore friction, the force balance on the piston--rod--plunger group gives
+\begin{equation}
+p_\text{water} \approx p_\text{air}\left(\frac{D_\text{air}}{D_\text{water}}\right)^{2}
+\end{equation}
+With a 60\,mm air bore and a 50\,mm water bore the theoretical pressure ratio is $(60/50)^2 \approx 1.44$. In short, 0.6\,MPa of air could push the water up to about 0.86\,MPa. When the water reaches this pressure the forces are in balance, the piston stops and the pump stops using air; when the outlet pressure drops, it starts again by itself, as the course material explains. To make the water flow in one direction only, the inlet and the outlet also need non-return valves. I did not model them: the reference bill of materials lists two one-way valves as commercial components, and I did the same.
+
+In the first version of my model the pistons had no seals at all. The water would leak past the plunger into the other chamber, so a good part of it would never reach the outlet, and on the air side the same would happen between the two chambers. Honestly, that pump would probably not work.
+
+So I went back to the two pistons and cut two grooves in each one, with an O-ring in every groove (items 19 and 20 of the bill of materials, Figure~\ref{fig:oring}). Each O-ring is squeezed between the bottom of the groove and the barrel wall: this separates the two chambers, and in theory the pump no longer loses water past the plunger. Two rings instead of one give some margin, because if the first one wears, the second one still seals.
+
+However, the pistons were not the only leakage path. The rod passes through the front cap of the air cylinder and through the upper end cap of the water pump, and without a seal the water would come out along the rod, and the air would escape from the front chamber. I solved it in the same way as the pistons, but with the grooves inside the hole: each cap now has two internal grooves, 3.6\,mm wide with the bottom at $\varnothing$24.6\,mm, and each groove holds an O-ring of 20\,mm inner diameter and 2.65\,mm cross-section that seals on the rod (item 21, four in total). The groove is 2.3\,mm deep measured from the rod, so the ring is squeezed by $(2.65-2.3)/2.65 \approx 13\%$, inside the usual range for a sliding seal. Between the two caps there is the coupling plate, and the space around the rod is open to the air. I think this is an advantage: if a rod seal starts to leak, the air or the water just comes out, and the two fluids never mix.
+
+The last leakage path was the joint between each barrel and its caps. In the first model the barrels sat directly on the floor of the cap pockets, metal on metal, and two machined faces pressed together do not reliably seal compressed air, and even less water under pressure. So I added a flat rubber gasket, 1\,mm thick, in each pocket: $\varnothing$79.8/$\varnothing$61\,mm on the air side (item 22, two pieces) and $\varnothing$59.8/$\varnothing$51\,mm on the water side (item 23, two pieces). The outer diameter is 0.2\,mm smaller than the pocket, so the pocket centres the gasket, and the inner diameter is 1\,mm bigger than the bore, so the gasket never sticks into the chamber where the piston slides. In the assembly I changed the four coincident mates between barrels and caps into distance mates of 1\,mm, and the gasket fills this gap. In the model the gasket is exactly as thick as the gap, so it is not compressed; in the real pump the tie rods squeeze it when the nuts are tightened, and this is what makes the joint seal.
+
+I also checked the grooves of the pistons. The pistons are $\varnothing$59.9 and $\varnothing$49.9\,mm, so 0.1\,mm smaller than the bores, and the bottoms of the grooves are at $\varnothing$54.2 and $\varnothing$44.2\,mm. The radial depth of the gland, from the barrel wall to the groove bottom, is then $(60-54.2)/2 = 2.9$\,mm, and the same on the water side. With a cross-section of 3.53\,mm the O-ring is squeezed by $(3.53-2.9)/3.53 \approx 18\%$: this is near the top of the usual 10--20\% range for a sliding seal~\cite{ref:parker}, but still acceptable. On the groove bottom the rings are stretched by only about 1\%. These values come from general design rules, so before building the pump I would still check them in the catalogue of a real seal supplier.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.42\textwidth}\centering
+\includegraphics[width=\textwidth]{img/piston_grooves.png}
+\caption{Piston with the two O-ring grooves}
+\end{subfigure}\hspace{0.8cm}
+\begin{subfigure}{0.30\textwidth}\centering
+\includegraphics[width=\textwidth]{img/oring.png}
+\caption{O-ring}
+\end{subfigure}
+\caption{The redesigned piston and one of its O-rings. The air piston and the water plunger have the same shape.}
+\label{fig:oring}
+\end{figure}
+
+\subsection{Working cycle}
+The cycle starts with the piston against the rear cap and the spool in its first position. First, compressed air enters the rear chamber while the front chamber vents through the distributor: the piston moves towards the front cap, and the rod pushes the plunger, which sends the water in front of it to the outlet. Second, at the end of the stroke the operator moves the spool to the second position. This swaps the connections: now the air goes into the front chamber, the rear one vents, and the piston comes back pulling the plunger, which draws new water in.
+
+With an 85\,mm stroke (Section~\ref{sec:assembly}) and a 50\,mm plunger, each delivery stroke moves about 0.17\,L of water. The flow per minute depends only on how fast the spool is switched, so in this version it depends on how fast the operator is.
+
+\subsection{Main design data}
+Table~\ref{tab:data} collects the main numbers of the pump. All of them come from the 3D model, except the air pressure: this is my assumption, a normal value for workshop compressed air.
+
+\begin{table}[H]
+\centering
+\caption{Main design data of the pump.}
+\label{tab:data}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Value & Source\\
+\midrule
+Air cylinder bore & 60\,mm & 3D model\\
+Water cylinder bore (plunger) & 50\,mm & 3D model\\
+Stroke & 85\,mm & limit distance mate (35--120\,mm)\\
+Supply air pressure & 0.6\,MPa & assumption\\
+Force on the air piston & $\approx$ 1.7\,kN & $p\,\pi D^2/4$\\
+Theoretical pressure ratio & $\approx$ 1.44 & $(60/50)^2$\\
+Maximum theoretical water pressure & $\approx$ 0.86\,MPa & $0.6 \times 1.44$\\
+Water moved per cycle & $\approx$ 0.17\,L & $\pi \cdot 50^2/4 \times 85$\\
+Volume of the assembly & $1.80\times10^{6}$\,mm\textsuperscript{3} & Mass Properties\\
+Mass of the assembly & 9.18\,kg & Mass Properties (materials of Table~\ref{tab:materials})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{CAD model and engineering drawings}\label{sec:cad}
+
+\subsection{Design process and part models}
+I did not start from zero. The course gave the dimensioned drawings of the main parts, so most of my work was to model them in 3D and then check in the assembly that everything fits. I used a bottom-up approach: every part in its own file, then mated in the assembly. Most parts are prismatic or cylindrical, so a few features were enough: Extrude and Cut, Revolve for the round parts, Hole Wizard, Chamfer and Pattern. Figure~\ref{fig:parts} shows the main parts.
+
+\begin{figure}[H]
+\centering
+\newcommand{\pimg}[2]{\begin{subfigure}[b]{0.23\textwidth}\centering\includegraphics[height=2.6cm,width=\textwidth,keepaspectratio]{img/#1}\caption{#2}\end{subfigure}}
+\pimg{part9.png}{Cylinder Front Cap}\hfill
+\pimg{part1.png}{Cylinder Rear Cap}\hfill
+\pimg{part8.png}{Cylinder Barrel}\hfill
+\pimg{part5.png}{Piston}\\[8pt]
+\pimg{part12.png}{Piston Rod}\hfill
+\pimg{part7.png}{Coupling Plate}\hfill
+\pimg{part11.png}{Pump Barrel}\hfill
+\pimg{part6.png}{Pump End Cap}\\[8pt]
+\pimg{part10.png}{Water Pipe}\hfill
+\pimg{part4.png}{Distributor Body}\hfill
+\pimg{part3.png}{Distributor Spool}\hfill
+\pimg{part2.png}{Distributor Cover}
+\caption{Main parts modelled in SOLIDWORKS. The air piston and the water plunger have the same shape, so only one is shown.}
+\label{fig:parts}
+\end{figure}
+
+Table~\ref{tab:bom} is the bill of materials of the assembly drawing: 20 parts modelled by me and 4 standard items from the SOLIDWORKS Toolbox. Part numbers and descriptions are custom properties of the part files, so SOLIDWORKS generates the table directly from the models.
+
+\begin{table}[H]
+\centering
+\caption{Bill of materials of the pump, from the assembly drawing PWP-ASM-01.}
+\label{tab:bom}
+\small
+\begin{tabular}{@{}rllr@{}}
+\toprule
+Item & Part number & Description & Qty\\
+\midrule
+1  & Cylinder Front Cap & Pneumatic cylinder front cap (rod side) & 1\\
+2  & Piston Rod & Rod linking air piston and water piston & 1\\
+3  & Cylinder Rear Cap & Pneumatic cylinder rear cap & 1\\
+4  & Cylinder Piston & Pneumatic cylinder piston & 1\\
+5  & Cylinder Barrel & Pneumatic cylinder barrel & 1\\
+6  & BS EN ISO 4762 M6 $\times$ 10 -- 10N & Socket head cap screw (Toolbox) & 2\\
+7  & Washer ISO 7093 -- 6 & Large washer (Toolbox) & 2\\
+8  & Cylinder Tie Rod & Tie rod M6 -- pneumatic cylinder & 4\\
+9  & Washer ISO 7089 -- 6 & Plain washer (Toolbox) & 32\\
+10 & BS EN 24032 -- M6 -- W -- N & Hex nut (Toolbox) & 32\\
+11 & Coupling Plate & Plate joining cylinder and water pump & 1\\
+12 & Pump End Cap & Water pump end cap & 2\\
+13 & Pump Tie Rod & Tie rod M6 -- water pump & 4\\
+14 & Pump Piston & Water pump plunger & 1\\
+15 & Distributor Body & Air distributor body & 1\\
+16 & Distributor Spool & Air distributor sliding spool & 1\\
+17 & Distributor Cover & Air distributor cover (3 ports) & 1\\
+18 & Water Pipe & Water inlet/outlet pipe & 1\\
+19 & cylinderpistonOring & O-ring of the air piston & 2\\
+20 & Pump Piston Oring & O-ring of the water plunger & 2\\
+21 & Pump End Cap O-Rings & O-ring of the piston rod & 4\\
+22 & Air Gasket & Flat gasket barrel--cap (air side) & 2\\
+23 & Water Gasket & Flat gasket barrel--cap (water side) & 2\\
+24 & Pump Barrel & Water pump barrel & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 32 nuts and 32 washers may look like too many for 8 tie rods, but the number is correct: every tie rod has a nut and a washer on both sides of each plate it passes through, so four per rod, and each cap is clamped on both faces. I checked it also with Interference Detection (Section~\ref{sec:assembly}), which finds exactly 32 nut--tie rod contacts and no nut overlapping another one.
+
+Toolbox saved me a lot of time. However, looking at the BOM I noticed that the standards are mixed, some British and some ISO. For a real order I would use only one standard, for example ISO~4762 and ISO~4032.
+
+\subsection{Material selection}\label{sec:materials}
+For this pump the choice of materials is not a detail, because it works with two different fluids. My logic is simple: \emph{aluminium on the air side, stainless steel on the water side}.
+
+The air-side parts only see low-pressure compressed air, which in a workshop is normally filtered and dried. Corrosion is not a real problem here, so what matters is low weight and easy machining, and an aluminium alloy like 6061-T6 fits well. It is very easy to machine, which is important for the caps (Section~\ref{sec:cam}), and its lower strength compared with steel is not an issue: the FEM in Section~\ref{sec:fea} shows that the 25\,mm cap is far from its limits. The only exception is the cylinder barrel. The course reference specifies an alloy steel barrel~\cite{ref:handout}, and I agree: the piston slides all the time on its inner wall, so the bore needs a hard surface that resists wear (in practice it would also be honed). An aluminium barrel would wear quickly, unless it was hard-anodised.
+
+On the water side, instead, the parts are always wet. Aluminium in permanent contact with water, especially with chlorides, can suffer pitting, and the plunger also slides all the time in the barrel, so wear counts too. Here austenitic stainless steel is the natural choice (AISI~304, or AISI~316 for aggressive water), and it is also what the course reference suggests for the parts in contact with the liquid~\cite{ref:handout}.
+
+The piston rod is a special case, because it works on both sides: one end is in the air cylinder and the other pushes the plunger in the water. For this reason it must be in stainless steel too. Where stainless steel and aluminium touch in the presence of water there is also a risk of galvanic corrosion, so in a real pump I would keep the water away from the aluminium with the seals, or anodise the aluminium parts.
+
+The O-rings and the flat gaskets are the only parts that are not metallic. For them I propose NBR (nitrile rubber), the usual choice for compressed air and cold water; for drinking water EPDM would be the alternative. In SOLIDWORKS I assigned the generic \emph{Rubber} material, because the library has no specific NBR grade, and for the mass the difference is negligible. Table~\ref{tab:materials} summarises all the choices.
+
+\begin{table}[H]
+\centering
+\caption{Proposed materials for the parts of the pump.}
+\label{tab:materials}
+\small
+\begin{tabularx}{\textwidth}{@{}lX>{\raggedright\arraybackslash}p{3.7cm}@{}}
+\toprule
+Group & Parts & Proposed material\\
+\midrule
+Air side & Cylinder Front Cap, Cylinder Rear Cap, Cylinder Piston, Distributor Body, Spool and Cover & Al 6061-T6\\
+ & Cylinder Barrel & alloy steel (e.g.\ 42CrMo4), honed bore\\
+Interface & Coupling Plate & Al 6061-T6 (anodised)\\
+ & Piston Rod & AISI 304\\
+Water side & Pump Barrel, Pump End Caps, Pump Piston, Water Pipe & AISI 304 / 316\\
+Seals & O-rings of the pistons and of the rod, flat gaskets between barrels and caps & NBR (nitrile rubber)\\
+Fasteners & Tie rods, screws, washers, nuts & zinc-plated steel, class 8.8\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Assigning the materials also showed me a mistake. At the beginning the parts had no material, and \emph{Mass Properties} gave 2.18\,kg for the whole assembly. The number looked precise, but it was wrong: for parts without a material SOLIDWORKS uses a default density of 1000\,kg/m\textsuperscript{3}, more or less water. After assigning the materials of Table~\ref{tab:materials} (in the library: 6061-T6, AISI~304, Plain Carbon Steel for the tie rods and AISI~4130 normalized for the barrel, very close to 42CrMo4), the pump weighs \textbf{9.18\,kg}, more than four times more. With a volume of $1.80\times10^{6}$\,mm\textsuperscript{3}, the average density is about 5100\,kg/m\textsuperscript{3}, between aluminium and steel. This makes sense, because the steel parts (barrel, water side, rod and tie rods) are a big share of the volume. In short: before trusting the output of a model, I have to check its input.
+
+
+
+\subsection{Assembly and mates}\label{sec:assembly}
+The assembly (\file{Pneumatic Water Pump.SLDASM}) starts from the Cylinder Front Cap, which is fixed, and the other parts are added around it. Most mates are concentric and coincident: the tie rods pass through the corner holes, and piston, rod and plunger are on the same axis. The barrels are the exception: each one is held 1\,mm away from the floor of its cap pocket by a distance mate, to leave the space for the gasket. When I first changed these mates the assembly became over-defined, because an old lock mate between the barrel and the rear cap was still there; after deleting it and locking the rotation of the barrel on its concentric mate, the assembly solved again without errors.
+
+This last group is free to move. A limit distance mate between the air piston and the front cap, from 35 to 120\,mm, lets the piston travel along the whole chamber (85\,mm of stroke) without entering the caps. In this way the assembly moves like the real pump, and by dragging the piston I could check that nothing collides along the stroke. Figure~\ref{fig:section} shows a section with the piston at the two ends of the stroke.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=0.9\textwidth]{img/sec_a.png}
+\caption{Piston--rod--plunger group at one end of the stroke}
+\end{subfigure}\\[6pt]
+\begin{subfigure}{\textwidth}\centering
+\includegraphics[width=0.9\textwidth]{img/sec_b.png}
+\caption{Piston--rod--plunger group at the other end of the stroke}
+\end{subfigure}
+\caption{Longitudinal section of the pneumatic cylinder (left) and of the water pump (right), with the piston--rod--plunger group at the two limits of the distance mate (85\,mm of stroke). The O-rings of the pistons and of the rod are visible in their grooves.}
+\label{fig:section}
+\end{figure}
+
+
+I ran Interference Detection again after adding the gaskets. It finds 42 interferences, and none of them is a real problem. Most of them, 32, are between the M6 nuts and the tie rods, always with the same volume of 41.77\,mm\textsuperscript{3}. The reason is that in the Toolbox the nut hole is modelled at the minor diameter of the thread (about 4.9\,mm), while my tie rod is a plain 6\,mm cylinder without thread.
+
+Eight more involve the O-rings: 91.28\,mm\textsuperscript{3} between each O-ring of the air piston and the cylinder barrel, 76.13\,mm\textsuperscript{3} for the O-rings of the water plunger and 40.83\,mm\textsuperscript{3} between each rod O-ring and the bottom of its groove in the cap. These interferences are intended. SOLIDWORKS treats the O-ring as a rigid body with its free dimensions, so an O-ring bigger than its housing overlaps with it; in reality this overlap is exactly the squeeze that makes it seal. The last two are only 0.0017\,mm\textsuperscript{3}, between the two Toolbox screws (item 6) and their large washers (item 7): this is just a numerical contact between standard parts. The gaskets do not interfere with anything, because they fill the 1\,mm gap exactly.
+
+\subsection{Exploded configuration}
+In the exploded configuration (\emph{Exploded View2}, Figure~\ref{fig:exploded}) the three groups are pulled apart along the main axis, and the distributor parts are moved below them. In this way every component is visible and can get a balloon in the assembly drawing. I also exported the explosion as an animation, \file{explosion.mp4}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{img/d02.png}
+\caption{Exploded configuration of the assembly (\emph{Exploded View2}).}
+\label{fig:exploded}
+\end{figure}
+
+\subsection{Part engineering drawing}\label{sec:partdrw}
+Figure~\ref{fig:partdrw} shows the drawing of the rear cylinder cap (DWG NO. PWP-03, material 6061-T6), at scale 1:1 on an A3 sheet; the full-size PDF is submitted with the report. The top view gives the $100\times100$\,mm outline, the four $\varnothing$6.50\,mm through holes on an 80\,mm square pattern and the pocket diameter. Section A--A, above it, shows what the top view cannot: the 25\,mm thickness, the 5\,mm pocket depth and the $1\times45^\circ$ chamfer on the edges. The isometric view on the right has no dimensions: it is there only to help reading the part.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{img/part_drawing.pdf}
+\caption{Engineering drawing of the rear cylinder cap, PWP-03 (exported from \file{rear cylinder cap.SLDDRW}).}
+\label{fig:partdrw}
+\end{figure}
+
+Only one dimension has its own tolerance: the pocket diameter, $\varnothing80^{+0.10}_{+0.05}$. Both limits are positive, so the pocket is always a bit larger than 80\,mm, and the barrel goes in with a small clearance: 0.05--0.13\,mm with the h7 barrel specified on PWP-ASM-02. It is also the most critical dimension for machining, and it is the reason for the finishing pass on the pocket (Section~\ref{sec:ops}). All the other dimensions follow the general tolerance class ISO~2768-m (medium)~\cite{ref:iso2768}, written in the title block. The title block also gives the weight, 0.597\,kg, taken from Mass Properties and written in a custom property of the part.
+
+The drawing also gives the surface roughness, chosen from the function of each surface. The pocket bore, where the barrel is centred, gets Ra~1.6\,\textmu m~\cite{ref:gb131}; the pocket floor, where the barrel end sits, gets Ra~3.2\,\textmu m. All the other surfaces, holes included, only need Ra~6.3\,\textmu m, written once as a general symbol above the title block. The views follow first-angle projection, as required by the Chinese standard GB/T~14692~\cite{ref:gb14692}. As an Italian student this was not new for me, because in Italy we also use first-angle projection, while SOLIDWORKS started from third-angle by default.
+
+My first version of the drawing had a few problems: the tolerance field was empty, the sheet was an A2 (much too big for a 100\,mm part) and there were no roughness symbols. I corrected all of them before the final export.
+
+\subsection{Assembly engineering drawing}\label{sec:asmdrw}
+The first assembly drawing (PWP-ASM-01, Figure~\ref{fig:asmdrw}) is also on an A3 sheet. The main view is the exploded configuration in isometric projection at scale 1:20, with balloons 1 to 24 that refer to the bill of materials on the left. A smaller isometric view on the right shows the pump assembled.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{img/asm_drawing.pdf}
+\caption{Assembly drawing PWP-ASM-01 with exploded view and bill of materials.}
+\label{fig:asmdrw}
+\end{figure}
+
+The two air tubes between the distributor and the cylinder are not in the drawing or in the BOM, and the reference parts list does not include them either. They are flexible 6/4\,mm nylon hose, sold by the metre and cut during installation, and their final shape depends on where the customer places the distributor. For this reason I consider them a commercial item that the customer buys and fits, not a component of the pump.
+
+However, the exploded drawing shows what the pump is made of, not how big it is. So I added a second assembly drawing, PWP-ASM-02 (Figure~\ref{fig:asmdrw2}), on an A3 sheet at scale 1:4, with the pump assembled and only the dimensions that someone installing or checking it would need. The front view and the two side views give the overall size: the pump is 480\,mm long, the caps of the air cylinder are $100\times100$\,mm and those of the water pump $70\times70$\,mm, and the distributor on the side takes $60\times100\times130$\,mm.
+
+Section C-C, cut along the axis, shows the inside of the two cylinders: the $\varnothing$60 air bore, the $\varnothing$50 water bore, the $\varnothing$20 rod, the distance between the caps of 182 and 127\,mm (barrel length plus the two 1\,mm gaskets), the 25\,mm thick pistons and the 85\,mm stroke. The rod, the tie rods and the fasteners are not hatched: this is the usual rule for solid parts cut along their axis, and it makes the section easier to read.
+
+The section also gives the fits that matter when the pump is assembled. The pocket of the rear cap is not an H hole, so for the air barrel I wrote the two parts separately: the pocket deviations $\varnothing$80\,$^{+0.10}_{+0.05}$, the same as the part drawing PWP-03, and the barrel class h7, so the two drawings do not contradict each other: with the barrel at 0/$-$0.030\,mm the clearance is 0.05--0.13\,mm. The rod in the holes of the caps is $\varnothing$20\,H8/f7, a normal running fit for a sliding rod (clearance 0.020--0.074\,mm, limit deviations from ISO~286-2~\cite{ref:iso286}). In the 3D model the hole is drawn at $\varnothing$20.1 only to make the clearance visible, while the drawing gives the real fit. The water barrel in the end caps is $\varnothing$60\,H8/f7 (clearance 0.030--0.106\,mm). Finally, the two pistons are $\varnothing$60\,H9/f8 and $\varnothing$50\,H9/f8, a loose running fit (clearance 0.030--0.150 and 0.025--0.126\,mm): the seal is made by the O-rings, so the piston only has to be guided. In the model the pistons are drawn at $\varnothing$59.9 and $\varnothing$49.9, in the middle of these ranges.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{img/asm_drawing2.pdf}
+\caption{Assembly drawing PWP-ASM-02 with the main dimensions and section C-C (exported from \file{Pneumatic Water Pump02.SLDDRW}).}
+\label{fig:asmdrw2}
+\end{figure}
+
+% =====================================================================
+\FloatBarrier
+\section{Finite element analysis of the rear cylinder cap}\label{sec:fea}
+The full report generated by SOLIDWORKS Simulation is submitted as a separate file (\file{Cylinder Rear Cap-Static 2-1.docx}). Here I summarise the set-up and, more importantly, how I checked that the results make sense.
+
+\subsection{Model, material and boundary conditions}
+The study is a linear static analysis of the cap alone. The material is aluminium alloy 6061-T6 from the SOLIDWORKS library ($E = 69$\,GPa, $\nu = 0.33$, yield strength 275\,MPa, density 2700\,kg/m\textsuperscript{3}), which gives a mass of 597\,g. The four bolt-hole surfaces are fixed, to represent the tie rods that clamp the cap against the barrel. The load is a working pressure of 0.6\,MPa, a common value for workshop air, normal to the bottom face of the pocket. Applying it on the whole $\varnothing$80\,mm face is conservative, because the real bore of the barrel is only 60\,mm.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.45\textwidth}\centering
+\includegraphics[width=\textwidth]{img/image4.jpeg}
+\caption{Fixed geometry (4 hole faces)}
+\end{subfigure}\hfill
+\begin{subfigure}{0.45\textwidth}\centering
+\includegraphics[width=\textwidth]{img/image5.jpeg}
+\caption{Pressure of 0.6\,MPa on the pocket face}
+\end{subfigure}
+\caption{Boundary conditions of the static study.}
+\label{fig:bc}
+\end{figure}
+
+Before looking at any colour map I calculated the total force by hand:
+\begin{equation}
+F = p\,\frac{\pi d^2}{4} = 0.6\ \text{MPa}\cdot\frac{\pi\,(80\ \text{mm})^2}{4} \approx 3016\ \text{N}
+\end{equation}
+The solver gives a total reaction of 3015.9\,N on the fixed faces, along the cylinder axis. In other words, the load was on the right face and in the right units.
+
+My first study (\emph{Static 1}) did not even run. It stopped with the message ``Model is not stable. No restraint applied'', because I had applied the pressure but forgotten the fixtures. Without them the part can move freely as a rigid body, and the static problem has no solution. It was a simple mistake, but now I always define the fixtures first.
+
+\subsection{Mesh and convergence}
+The mesh is blended curvature-based, with high-quality (second-order) tetrahedra between 1.03 and 3.10\,mm: 64,465 elements and 94,420 nodes. The quality is good: 99.8\% of the elements have an aspect ratio below 3, the maximum is 4.05 and there are no distorted elements. The solution took 3 seconds.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{img/image7c.jpg}
+\caption{Mesh of the rear cylinder cap (64,465 elements).}
+\label{fig:mesh}
+\end{figure}
+
+For convergence I compared this mesh with a coarser one of about 13,000 elements, as in my mini-essay~\cite{ref:essay}. At the centre of the pocket face the stress almost does not change (about 2.2\,MPa in both cases). The peak at the edge of the bolt holes, on the other hand, rises from 14.3 to 16.6\,MPa. I found out that this is normal near a fixed support: the model treats it as perfectly rigid, so the stress there keeps growing when the elements get smaller. For this reason I judged convergence on the stress far from the holes, and I take the peak only as an upper estimate.
+
+\subsection{Results}
+\begin{table}[H]
+\centering
+\caption{Main results of the static study (0.6\,MPa).}
+\label{tab:fea}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Value & Location\\
+\midrule
+Max von Mises stress & 16.6\,MPa & edge of the bolt holes\\
+Stress at centre of pocket face & $\approx$ 2.2\,MPa & centre of pocket\\
+Max resultant displacement & 0.0038\,mm & centre of pocket face\\
+Max equivalent strain & $1.5\times10^{-4}$ & near the bolt holes\\
+Min factor of safety (von Mises) & 16.5 & edge of the bolt holes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{img/image9c.jpg}
+\caption{Von Mises stress (deformation scale about 2,650:1).}
+\label{fig:stress}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\textwidth}\centering
+\includegraphics[width=\textwidth]{img/image10c.jpg}
+\caption{Resultant displacement}
+\end{subfigure}\hfill
+\begin{subfigure}{0.48\textwidth}\centering
+\includegraphics[width=\textwidth]{img/image12c.jpg}
+\caption{Factor of safety}
+\end{subfigure}
+\caption{Displacement and factor of safety distribution.}
+\label{fig:dispfos}
+\end{figure}
+
+Almost the whole part is blue. The stress is concentrated only around the bolt holes, and the pocket bends like a plate fixed at four points, with less than 4\,\textmu m of deflection at the centre (the deformation in Figure~\ref{fig:stress} is magnified about 2,650 times).
+
+\subsection{Assessment}
+With a minimum factor of safety of 16.5, the cap is very oversized. Fatigue is not a problem either: the load is cyclic, because the pump alternates between the two chambers, but 16.6\,MPa is far below the fatigue strength of 6061-T6, around 95\,MPa. Of course the model has some limits: the fixed holes are stiffer than real bolts, the seals and the contact with the barrel are not modelled, and the pressure is assumed, not measured.
+
+I was expecting a high value. The parts follow the reference drawings and were not designed to save material, so most of them are thicker than necessary. In my mini-essay I used this same model as a case study for optimisation, and a simple sizing study showed that an 11\,mm plate would still have a safety factor of 3.5, with the mass going from 597\,g to 224\,g ($-62$\%)~\cite{ref:essay}. In the final pump I kept 25\,mm, the thickness of the reference drawing. However, the comparison shows how much material even a simple analysis can save.
+
+
+\subsection{Buckling check of the piston rod}\label{sec:buckling}
+The cap is clearly not the critical part of the pump. In my opinion the most delicate component is the piston rod: it is long and thin, and every time the air pushes the plunger into the water it works in compression, the classic situation for buckling. I checked it first by hand and then with a buckling study in SOLIDWORKS, to compare the two.
+
+The rod is 260\,mm long and 20\,mm in diameter, with two end spigots of $\varnothing$15\,mm, 10\,mm long each. The material is the AISI~304 proposed in Section~\ref{sec:materials} ($E = 193$\,GPa, $\sigma_y \approx 215$\,MPa), and the maximum compressive force is the air force on the piston:
+\begin{equation}
+F = p\,\frac{\pi D_\text{air}^2}{4} = 0.6\ \text{MPa}\cdot\frac{\pi\,(60\ \text{mm})^2}{4} \approx 1.70\ \text{kN}
+\end{equation}
+The direct stress is very low: 5.4\,MPa in the $\varnothing$20 section and 9.6\,MPa in the spigots. For buckling, the Euler load is
+\begin{equation}
+P_\text{cr} = \frac{\pi^2 E I}{(K L)^2}, \qquad I = \frac{\pi d^4}{64}
+\end{equation}
+but Euler is valid only for slender columns, when the slenderness $\lambda = KL/r$ (with $r = d/4$) is bigger than the limit $\lambda_\text{lim} = \pi\sqrt{2E/\sigma_y} \approx 133$, where the Euler curve meets the Johnson parabola at $\sigma_y/2$. Below this limit I used the Johnson parabola~\cite{ref:shigley}, $\sigma_\text{cr} = \sigma_y - \frac{\sigma_y^2}{4\pi^2E}\lambda^2$, because Euler would give a result that is too optimistic. The end conditions are not perfectly clear (the rod is guided by the front cap and connected to the two pistons), so I considered two cases: a realistic one, pinned--pinned ($K = 1$), and a worst one, fixed--free ($K = 2$). To stay on the safe side I also repeated everything as if the whole rod had the smaller diameter of the spigots.
+
+\begin{table}[H]
+\centering
+\caption{Buckling check of the piston rod ($F = 1.70$\,kN, AISI 304).}
+\label{tab:buckling}
+\small
+\begin{tabular}{@{}llrrlrr@{}}
+\toprule
+Diameter & End condition & $KL$ (mm) & $\lambda$ & Method & $P_\text{cr}$ (kN) & Safety factor\\
+\midrule
+$\varnothing$20 & pinned--pinned & 260 & 52 & Johnson & 62.4 & 37\\
+$\varnothing$20 & fixed--free & 520 & 104 & Johnson & 46.9 & 28\\
+$\varnothing$15 (worst case) & pinned--pinned & 260 & 69 & Johnson & 32.8 & 19\\
+$\varnothing$15 (worst case) & fixed--free & 520 & 139 & Euler & 17.5 & 10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Even the most pessimistic combination, a $\varnothing$15\,mm rod with one free end, gives a critical load about ten times the real force, and in the realistic case the margin is above 30. In short, the rod is oversized like the cap: with the same method, a $\varnothing$12\,mm rod would still have a safety factor of about 4 in the fixed--free case.
+
+To check the hand calculation I ran a linear buckling study in SOLIDWORKS Simulation (\emph{Buckling 1} in \file{Piston Rod.SLDPRT}) with the worst end condition, fixed--free. The end face of the lower spigot is fixed, and a compressive force of 1700\,N acts normal to the end face of the upper spigot. The material is AISI~304, and the blended curvature-based mesh has 9,360 high-quality elements (14,893 nodes, element size 1.4--4.3\,mm, 99.3\% of the elements with aspect ratio below 3). The first mode (Figure~\ref{fig:buckling}) is the classic one of a cantilever, with the free end moving sideways, and the load factor is \textbf{26.5}: this means a critical load of $26.5 \times 1.70 \approx 45$\,kN.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{img/buckling.png}
+\caption{First buckling mode of the piston rod, fixed--free (load factor 26.5, deformation scaled).}
+\label{fig:buckling}
+\end{figure}
+
+This value is between the two fixed--free hand results of Table~\ref{tab:buckling} (46.9\,kN for a $\varnothing$20 rod and 17.5\,kN for a $\varnothing$15 rod), and very close to the first one. This makes sense, because only the 10\,mm spigots are thinner. The difference from 46.9\,kN is only about 4\%, and it probably comes from the $\varnothing$15 spigot at the fixed end: there the bending moment of the buckled shape is maximum, so a short thin section counts more than its length would suggest. However, the comparison is not perfectly fair: SOLIDWORKS solves an elastic (Euler-type) problem, while for $\lambda = 104$ the hand result comes from the Johnson parabola, which also includes yielding. With Euler the hand calculation would give 55.3\,kN, 23\% more than the FEM. In my first version of this check I used the wrong limit $\pi\sqrt{E/\sigma_y} \approx 94$ and applied Euler at $\lambda = 104$, so this row of the table was too optimistic.
+
+So both methods give the same answer: with the real geometry and the worst end condition the safety factor against buckling is about 26--28, and at least 10 even for an artificial $\varnothing$15 rod.
+
+% =====================================================================
+\section{CAM programming of the rear cylinder cap}\label{sec:cam}
+
+\subsection{Machine, stock and features}
+I generated the toolpaths with SOLIDWORKS CAM 2025, directly on the part model. The course reference uses the VMC~0850B vertical machining centre with HSS tools~\cite{ref:handout}, but this machine is not in the SOLIDWORKS CAM library. For this reason I used the default 3-axis vertical mill (``Mill -- Metric'': CT40 spindle, maximum 12,000\,rpm, 20 tool positions) with a generic 3-axis post-processor. For this part the difference is small: the cap is only $100\times100\times25$\,mm, so it fits easily in both machines, and the program uses only standard 3-axis codes (work offsets, G82/G83 drilling cycles, G41 cutter compensation) that any Fanuc-type controller understands. To run it on the VMC~0850B it would be enough to post-process it again for that machine and check the cutting data again. I also kept the carbide and cobalt tools suggested by SOLIDWORKS CAM instead of HSS; I come back to this, and to the drill speed, in Section~\ref{sec:cutdata}.
+
+As stock I assumed a 6061-T6 plate already cut and squared to $100\times100\times25$\,mm, so the bounding box in the Stock Manager has no offsets. In my opinion this is realistic for a small batch: plates of this size can be bought already cut, and the CNC only makes the features that need it.
+
+\emph{Extract Machinable Features} found two features: the group of four holes and the circular pocket. The holes are drilled from the back of the cap and the pocket is on the front, so the program needs two setups, and the part is turned over once (Figure~\ref{fig:setups}).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.36\textwidth}\centering
+\includegraphics[width=\textwidth]{img/millpartsetup1group1__ISOMETRIC.jpg}
+\caption{Setup 1 -- holes}
+\end{subfigure}\hspace{1cm}
+\begin{subfigure}{0.36\textwidth}\centering
+\includegraphics[width=\textwidth]{img/millpartsetup2group2__ISOMETRIC.jpg}
+\caption{Setup 2 -- pocket}
+\end{subfigure}
+\caption{The two mill part setups of the rear cylinder cap.}
+\label{fig:setups}
+\end{figure}
+
+The work origin (G54 in setup~1) is at the centre of the part in X and Y, so in the NC code the four holes are at $X,Y = \pm40$\,mm. In Z the two setups are different: in setup~1 Z0 is on the face being drilled, and the drill goes from Z0 to $-26.95$; in setup~2 the pocket floor is at Z20, so Z0 is the bottom of the part. On the machine I would clamp the plate in a vise on two of its 100\,mm sides, on parallels, with about 10\,mm of grip, so the upper face is free for the tools. After turning the part over the origin must be measured again, so the second setup uses its own work offset, G55 (Section~\ref{sec:nocode}).
+
+\subsection{Operations and tools}\label{sec:ops}
+\begin{table}[H]
+\centering
+\caption{Operations generated by SOLIDWORKS CAM (values and times from the setup sheet, before my correction of the drill data).}
+\label{tab:ops}
+\small
+\begin{tabularx}{\textwidth}{@{}clXrrrr@{}}
+\toprule
+Setup & Operation & Tool & Speed & Feed & Depth & Time\\
+ & & & (rpm) & (mm/min) & (mm) & (min)\\
+\midrule
+1 & Center drill & T15 -- $\varnothing$10 $\times$ 90° carbide spot drill & 9,916 & 1,713 (Z) & 2.93 & 0.03\\
+1 & Drill, pecking & T16 -- $\varnothing$6.5 $\times$ 118° cobalt jobber drill & 12,000 & 1,341 (Z) & 26.95 & 0.19\\
+2 & Rough mill, pocket-out & T05 -- $\varnothing$20 carbide 2-flute flat end mill & 3,323 & 743 / 186 & 5.00 & 1.94\\
+2 & Contour mill, climb & T05 -- same tool & 3,323 & 743 & 5.00 & 0.38\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+First, each hole is spotted with the center drill, so the twist drill starts in the right place and does not wander. Second, the hole is drilled through with a pecking cycle, which breaks and removes the chips. The pocket is roughed with a pocket-out pattern at a stepover of 40\% of the tool diameter, leaving 0.25\,mm on the wall, and then a climb-milling contour with arc lead-in and cutter compensation removes this last layer. Because this final cut is very light, the tool bends less, and this helps to respect the $+0.05/+0.10$\,mm tolerance of the pocket.
+
+The total time is about 2.7 minutes with tool changes, and more than 70\% of it (1.94 minutes) is the pocket roughing alone. With the slower drill of Section~\ref{sec:cutdata} it becomes about 2.9 minutes.
+
+\subsection{Checking the cutting data}\label{sec:cutdata}
+The course material gives the basic relations for spindle speed and machining time~\cite{ref:handout,ref:kalpakjian}, and I used them to check the values proposed by the software:
+\begin{equation}
+N = \frac{1000\,v}{\pi D}, \qquad T_m = \frac{t + A}{f_r}
+\end{equation}
+For the end mill, 3,323\,rpm with a 20\,mm tool gives a cutting speed of about 209\,m/min, which is fine for carbide in aluminium. The drill, however, is a different story. T16 is a cobalt HSS drill, but the software runs it at the maximum spindle speed, 12,000\,rpm, that is about 245\,m/min. For HSS-Co in aluminium I would stay around 90\,m/min, so about 4,400\,rpm. For this reason I corrected it in the submitted program: block N18 now has S4400, and to keep the same feed per revolution ($1341/12000 \approx 0.11$\,mm/rev) the feed in N21 becomes F492.
+
+For the drilling time, the approach distance of a 118° point is
+\begin{equation}
+A = \frac{D}{2}\tan\!\left(90^\circ - \frac{118^\circ}{2}\right) = 3.25\cdot\tan 31^\circ \approx 1.95\ \text{mm}
+\end{equation}
+which is the same value that SOLIDWORKS CAM calls ``ineffective length'' of the tool. One hole then takes $T_m = (25 + 1.95)/1341 \approx 0.020$\,min, so about 0.08\,min for all four. The software gives 0.10\,min of feed time: the difference comes from the pecking, because the drill goes up and down several times. With my corrected feed of 492\,mm/min one hole takes $(25+1.95)/492 \approx 0.055$\,min, so about 0.22\,min for four holes plus the pecking: slower, but the drill lasts much longer.
+
+\subsection{What the program does not do yet}\label{sec:nocode}
+The stock is already at its final size, so the program only drills the holes and machines the pocket. The $1\times45^\circ$ chamfers are not recognised as machinable features, so they are not in the program; on a part like this they can be made by hand with a deburring tool after machining.
+
+Reading the NC code line by line I found two more problems for a real machine. The first one was the most serious: the program from the software went directly from the drilling of setup~1 to the pocket of setup~2, with the same work offset G54 and no stop in between. In reality the part has to be unclamped, turned over and measured again, so I edited the program by hand (Appendix~\ref{app:nc}). Now, after the drilling, M05 stops the spindle, the table goes back to the home position (G28 X0 Y0) and an M00 program stop halts the machine. I added M05 explicitly because on many controls M00 stops the program but not the spindle, and the operator must not touch the part while the tool is turning. The operator turns the part over, with the drilled face down on the parallels, finds the centre of the part in X and Y, and sets Z so that the top face is at Z25 (in this setup Z0 is the bottom of the part). Then the operator saves this origin as G55 and presses Cycle Start. From block N31 the pocket operations use G55 instead of G54.
+
+The second problem is that the drill goes down to $Z = -26.95$, almost 2\,mm below the bottom of the part. This is necessary to get a full-diameter hole, but it means that the part must sit on parallels or on a sacrificial plate, otherwise the drill reaches the vise.
+
+Finally, a smaller detail: the 20\,mm end mill enters the pocket with a straight plunge. It works because the tool is centre-cutting, but a helical entry would be better for the tool.
+
+\subsection{NC programme and simulation}
+The G-code of the SOLIDWORKS CAM post-processor, with the manual edits of Section~\ref{sec:nocode}, is submitted as \file{Cylinder Rear Cap.txt}, and the full listing (75 numbered blocks plus the added lines) is in Appendix~\ref{app:nc}. After G21 (metric units), each tool is called with M06 and the spindle starts with M03; G43 applies the tool length offset and M08 turns on the coolant. The spot drilling uses the canned cycle G82 with a 1\,s dwell, and the through holes use the peck drilling cycle G83 with a 2\,mm peck. The pocket is roughed with full circles (G03) at two depths, Z20.25 and Z20, and finished with a contour pass with cutter compensation (G41/G40).
+
+I recorded the machining simulation as a video (\file{Cylinder Rear Cap - CAM simulation.mp4}); Figure~\ref{fig:sim} shows two frames. The video was recorded before my manual edits, so it uses the original drill data; the toolpaths are the same.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.42\textwidth}\centering
+\includegraphics[width=\textwidth]{img/d13.png}
+\caption{Drilling of the holes (setup 1)}
+\end{subfigure}\hspace{0.6cm}
+\begin{subfigure}{0.36\textwidth}\centering
+\includegraphics[width=\textwidth]{img/d14.png}
+\caption{Pocket finished (setup 2)}
+\end{subfigure}
+\caption{Frames from the machining simulation in SOLIDWORKS CAM.}
+\label{fig:sim}
+\end{figure}
+
+% =====================================================================
+\clearpage
+\section{Conclusions}
+So, to answer the question of this report: yes, one 3D model can take a part from the design to the machine, but not without a person who checks every step. In this project the digital chain worked: from the same model of the rear cap I got the drawing, the FEM and a CNC program. However, the software was right only when its input was right. Sometimes my check just confirmed the result, like the reaction force in the FEM or the buckling load compared with the hand calculation. Other times it found a real problem: the wrong mass before assigning the materials, the drill speed in the CAM, the missing stop between the two setups in the NC code, and also a mistake of mine, the wrong slenderness limit in the buckling check. In other words, the model does the calculations, but the engineer still has to decide if they make sense.
+
+I think it is also important to separate two things: the project and the product. As a project, I consider it successful, because I went through the whole chain asked by the course and I understood each step. As a product, the pump is not finished yet. It was never built, so I could not test it with water; the distributor is manual; the cap and the rod are much stronger than needed; the O-rings and the gaskets were added late and their dimensions still need a check against a catalogue; and the spool of the distributor has no seals yet. Looking back, I should have thought about the seals at the beginning, not at the end, because they change the geometry of pistons and caps. If I did the project again, I would add seals on the spool, an automatic pilot valve and the non-return valves in the model, I would use the lighter 11\,mm cap from my optimisation study, and I would post-process the code for the real machine in the lab with the right cutting data.
+
+Personally, the most useful part of the course was learning FEM and CAM properly. Before it I was not very confident with either of them, and I will probably use both in my thesis on electric vehicle batteries, so for me this was time well spent.
+
+% =====================================================================
+{\small
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{References}
+\bibitem{ref:handout} Tongji University, School of Mechanical Engineering, ``CAD and Manufacturing of the Pneumatic water pump'', reference material and course report requirements for course 040510, 2026.
+\bibitem{ref:kalpakjian} S. Kalpakjian and S. R. Schmid, \emph{Manufacturing Engineering and Technology}, 7th ed. Pearson, 2014.
+\bibitem{ref:sw} Dassault Systèmes, \emph{SOLIDWORKS 2025 Help: Simulation, Toolbox and SOLIDWORKS CAM}.
+\bibitem{ref:essay} L. Latagliata, ``Using FEA and Optimization to Lighten a Pneumatic Pump Cap'', mini-essay for course 040510, Tongji University, 2026.
+\bibitem{ref:shigley} R. G. Budynas and J. K. Nisbett, \emph{Shigley's Mechanical Engineering Design}, 10th ed. McGraw-Hill, 2015 (Chapter~4, columns with central loading).
+\bibitem{ref:parker} Parker Hannifin Corporation, \emph{Parker O-Ring Handbook}, ORD~5700. Cleveland, OH, 2021.
+\bibitem{ref:gb14692} GB/T 14692-2008, \emph{Technical drawings -- Projection methods}. Standardization Administration of China, 2008.
+\bibitem{ref:gb131} GB/T 131-2006, \emph{Geometrical product specifications (GPS) -- Indication of surface texture in technical product documentation}. Standardization Administration of China, 2006.
+\bibitem{ref:iso2768} ISO 2768-1:1989, \emph{General tolerances -- Part 1: Tolerances for linear and angular dimensions without individual tolerance indications} (equivalent to GB/T 1804-2000). ISO, Geneva, 1989.
+\bibitem{ref:iso286} ISO 286-2:2010, \emph{Geometrical product specifications (GPS) -- ISO code system for tolerances on linear sizes -- Part 2: Tables of standard tolerance classes and limit deviations for holes and shafts} (equivalent to GB/T 1800.2-2020). ISO, Geneva, 2010.
+\end{thebibliography}
+}
+
+% =====================================================================
+\clearpage
+\appendix
+\sloppy
+\renewcommand{\thesection}{\Alph{section}}
+
+\section{NC programme}\label{app:nc}
+Complete listing of \file{Cylinder Rear Cap.txt}. The code generated by the SOLIDWORKS CAM post-processor was edited by hand to add the spindle stop M05, the return to home, the M00 stop and the G55 work offset between the two setups (the added lines are the unnumbered ones after N26, marked with asterisks, and the offset change in N31), and to correct the drill speed and feed (S4400 in N18 and F492 in N21). This kind of edit is normal practice before running a CAM program on a real machine.
+\lstinputlisting[multicols=2]{nc_full.txt}
+
+\section{Digital files}\label{app:files}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+File & Content\\
+\midrule
+\file{*.SLDPRT} (20 files) & part models of the pump, O-rings and gaskets included\\
+\file{Pneumatic Water Pump.SLDASM} & assembly, with the exploded configuration \emph{Exploded View2}\\
+\file{explosion.mp4} & animation of the exploded view\\
+\file{rear cylinder cap.SLDDRW / .pdf} & engineering drawing of the rear cylinder cap (PWP-03)\\
+\file{Pneumatic Water Pump.SLDDRW / .pdf} & assembly drawing with exploded view and BOM (PWP-ASM-01)\\
+\file{Pneumatic Water Pump02.SLDDRW / .pdf} & assembly drawing with main dimensions and section (PWP-ASM-02)\\
+\file{Cylinder Rear Cap-Static 2-1.docx} & FEM report generated by SOLIDWORKS Simulation\\
+\file{Piston Rod.SLDPRT} & piston rod, with the buckling study \emph{Buckling 1}\\
+\file{Cylinder Rear Cap.txt} & NC programme of the rear cylinder cap\\
+\file{Cylinder Rear Cap - CAM simulation.mp4} & machining simulation video\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}
